@@ -1,4 +1,4 @@
-# Laboratório de Força Bruta com Medusa — Kali Linux + Metasploitable 2 + DVWA
+# Laboratório de Força Bruta com Medusa - Kali Linux + Metasploitable 2 + DVWA
 
 Projeto prático de segurança ofensiva que simula ataques de força bruta e *password spraying* contra serviços de rede e uma aplicação web intencionalmente vulneráveis, utilizando o **Kali Linux** como máquina atacante e o **Metasploitable 2** (com o **DVWA** embarcado) como alvo. O objetivo é exercitar, em ambiente controlado, as técnicas de ataque mais comuns contra autenticação e documentar as respectivas medidas de mitigação.
 
