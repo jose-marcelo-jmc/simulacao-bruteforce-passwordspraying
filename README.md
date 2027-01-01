@@ -94,7 +94,7 @@ As técnicas aqui descritas **não devem, em hipótese alguma, ser aplicadas con
 3. Credenciais padrão de acesso ao sistema:
    - **Usuário:** `msfadmin`
    - **Senha:** `msfadmin`
-4. Assim como no Kali, configure o **Adaptador 1** de rede como **Host-Only**, utilizando o mesmo `VirtualBox Host-Only Ethernet Adapter` usado na máquina atacante — isso garante que as duas VMs enxerguem uma à outra em uma rede isolada, sem exposição externa.
+4. Assim como no Kali, configure o **Adaptador 1** de rede como **Host-Only**, utilizando o mesmo `VirtualBox Host-Only Ethernet Adapter` usado na máquina atacante isso garante que as duas VMs enxerguem uma à outra em uma rede isolada, sem exposição externa.
 
 <p align="center">
   <img src="./images/03-metasploitable-criacao-vm.png" alt="Criação da VM do Metasploitable 2" width="700"><br>
@@ -103,13 +103,13 @@ As técnicas aqui descritas **não devem, em hipótese alguma, ser aplicadas con
   <img src="./images/06-metasploitable-config-rede.png" alt="Configuração de rede Host-Only da VM Metasploitable 2" width="700">
 </p>
 
-> **Por que Host-Only?** Esse modo de rede cria uma sub-rede virtual que só existe entre o host físico e as VMs, isolando completamente o laboratório do restante da rede e da internet — essencial para testes de ataque realizados com segurança.
+> **Por que Host-Only?** Esse modo de rede cria uma sub-rede virtual que só existe entre o host físico e as VMs, isolando completamente o laboratório do restante da rede e da internet essencial para testes de ataque realizados com segurança.
 
 ---
 
 ## 2. Reconhecimento e enumeração de serviços
 
-Antes de qualquer tentativa de força bruta, o alvo foi escaneado com o Nmap para identificar quais serviços estavam ativos e quais versões estavam rodando — informação essencial para escolher o módulo correto do Medusa em cada etapa.
+Antes de qualquer tentativa de força bruta, o alvo foi escaneado com o Nmap para identificar quais serviços estavam ativos e quais versões estavam rodando informação essencial para escolher o módulo correto do Medusa em cada etapa.
 
 ```bash
 nmap -sV -p 21,22,80,445,139 192.168.56.100
@@ -230,7 +230,7 @@ medusa -h 192.168.56.100 \
 | `-M http` | Define o módulo HTTP do Medusa, usado para ataques a aplicações web |
 | `PAGE:'/dvwa/login.php'` | Caminho da página que recebe o formulário de login |
 | `FORM:'username=^USER^&password=^PASS^&Login=Login'` | Corpo da requisição enviada; `^USER^` e `^PASS^` são substituídos dinamicamente por cada combinação testada |
-| `FAIL=Login failed'` | Texto retornado pela aplicação quando a tentativa falha — é o que permite ao Medusa diferenciar sucesso de falha |
+| `FAIL=Login failed'` | Texto retornado pela aplicação quando a tentativa falha é o que permite ao Medusa diferenciar sucesso de falha |
 | `-t 1` | Uma única thread, para evitar instabilidade na sessão/cookies da aplicação web |
 
 **Resultado obtido:**
@@ -249,7 +249,7 @@ A credencial `msfadmin:password` foi validada com sucesso no formulário de logi
 
 ## 6. Simulação 3 — Enumeração SMB e Password Spraying
 
-Esta simulação reproduz um **cenário corporativo mal configurado**, no qual o serviço SMB permite enumeração de usuários sem autenticação (sessão nula), permitindo que um atacante primeiro descubra contas reais do sistema e, em seguida, realize um ataque de **password spraying** — testando um pequeno conjunto de senhas comuns contra *todas* as contas descobertas, em vez de testar várias senhas contra um único usuário (força bruta tradicional).
+Esta simulação reproduz um **cenário corporativo mal configurado**, no qual o serviço SMB permite enumeração de usuários sem autenticação (sessão nula), permitindo que um atacante primeiro descubra contas reais do sistema e, em seguida, realize um ataque de **password spraying**  testando um pequeno conjunto de senhas comuns contra *todas* as contas descobertas, em vez de testar várias senhas contra um único usuário (força bruta tradicional).
 
 > **Força bruta vs. Password spraying:** a força bruta testa diversas senhas contra **um único usuário**; o password spraying testa poucas senhas (geralmente as mais comuns) contra **vários usuários**, reduzindo o risco de bloqueio de conta por excesso de tentativas e sendo mais difícil de detectar.
 
@@ -264,7 +264,7 @@ enum4linux -a 192.168.56.100 | tee enum4_output.txt
 | `-a` | Ativa todas as técnicas de enumeração disponíveis no enum4linux |
 | `tee enum4_output.txt` | Exibe a saída no terminal e, simultaneamente, grava uma cópia no arquivo indicado |
 
-A saída revelou uma lista extensa de contas reais existentes no sistema (via SIDs/RIDs do SMB), incluindo contas de serviço e de usuários do sistema operacional — entre elas, `msfadmin`, `service` e `user`.
+A saída revelou uma lista extensa de contas reais existentes no sistema (via SIDs/RIDs do SMB), incluindo contas de serviço e de usuários do sistema operacional entre elas, `msfadmin`, `service` e `user`.
 
 <p align="center">
   <img src="./images/12-enum4linux-usuarios-smb.png" alt="Lista de usuários SMB obtida via enum4linux" width="400">
@@ -361,7 +361,7 @@ Em todos os cenários, o fator comum de sucesso foi o **uso de senhas fracas, pa
 - Implementar bloqueio temporário de conta após um número definido de tentativas falhas.
 - Adotar autenticação multifator (MFA) sempre que o serviço permitir.
 - Monitorar e alertar sobre picos de tentativas de autenticação falhas (SIEM/IDS), que são o indício mais direto de um ataque de força bruta ou password spraying em andamento.
-- Manter todos os serviços atualizados — as versões identificadas no laboratório (`vsftpd 2.3.4`, `Apache 2.2.8`, `Samba 3.X`) são antigas e amplamente conhecidas por vulnerabilidades, servindo aqui apenas como alvo didático.
+- Manter todos os serviços atualizados as versões identificadas no laboratório (`vsftpd 2.3.4`, `Apache 2.2.8`, `Samba 3.X`) são antigas e amplamente conhecidas por vulnerabilidades, servindo aqui apenas como alvo didático.
 - Segmentar a rede e restringir o acesso a serviços administrativos apenas a hosts e usuários que realmente precisem dele.
 
 ### Específicas — FTP
